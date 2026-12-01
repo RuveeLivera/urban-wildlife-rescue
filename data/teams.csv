@@ -1,0 +1,6 @@
+teamId,members,animalCategories,rescueSkills,equipment,status,maxIncidents
+T001,Nimal Perera;Kasun Silva,Bird,first aid;bird handling;trapped rescue;relocation;hand rearing,climbing equipment;animal carrier;net,AVAILABLE,2
+T002,Dilani Fernando;Ruwan Jayasinghe,Reptile,first aid;reptile handling;trapped rescue;relocation,snake tongs;animal carrier;gloves,AVAILABLE,2
+T003,Saman Kumara;Ayesha Rahman;Tharindu Bandara,Mammal,first aid;mammal handling;trapped rescue;relocation;hand rearing,animal carrier;net;climbing equipment;rope,AVAILABLE,3
+T004,Priya Wickrama;Malik Hassan,Bird;Mammal;Reptile,first aid;bird handling;mammal handling;reptile handling;trapped rescue;relocation,animal carrier;ladder;climbing equipment,AVAILABLE,1
+T005,Kamal Gunawardena,Bird;Mammal,first aid;bird handling;mammal handling,animal carrier,UNAVAILABLE,1
