@@ -1,5 +1,6 @@
 package service;
 
+import database.DBConnection;
 import enums.IncidentStatus;
 import enums.LocationRisk;
 import enums.PriorityCategory;
@@ -20,6 +21,10 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -106,8 +111,54 @@ public class FileManager {
         return incidents;
     }
 
-    // Read teams.csv. A wrong row or a repeated ID throws an exception.
+    // Read the teams from the MySQL table rescue_teams.
+    // In the table the list fields use ';' like the CSV file.
     public synchronized List<RescueTeam> loadTeams()
+            throws RescueException {
+
+        List<RescueTeam> teams = new ArrayList<>();
+
+        String sql = "SELECT team_id, team_members, animal_categories, "
+                + "rescue_skills, equipment, status, max_incidents "
+                + "FROM rescue_teams";
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+
+                List<Equipment> equipment = new ArrayList<>();
+
+                for (String name : splitList(rs.getString("equipment"))) {
+                    equipment.add(new Equipment(name, "General"));
+                }
+
+                RescueTeam team = new RescueTeam(
+                        rs.getString("team_id"),
+                        splitList(rs.getString("team_members")),
+                        splitList(rs.getString("animal_categories")),
+                        splitList(rs.getString("rescue_skills")),
+                        equipment,
+                        toTeamStatus(rs.getString("status")),
+                        rs.getInt("max_incidents"));
+
+                teams.add(team);
+            }
+
+        } catch (SQLException e) {
+            throw new FileOperationException(
+                    "Could not load the teams from the database: "
+                            + e.getMessage()
+            );
+        }
+
+        return teams;
+    }
+
+    // Read teams.csv. A wrong row or a repeated ID throws an exception.
+    // (the old way, kept as a fallback when the database is not available)
+    public synchronized List<RescueTeam> loadTeamsFromCsv()
             throws RescueException {
 
         List<String> lines = readDataLines(teamFile, TEAM_HEADER);
