@@ -1,0 +1,10 @@
+animalType,condition,location,animalCount,immediateDanger,specialRequirements,reporterContact
+Bird,INJURED,"Marine Drive, Colombo 04",1,yes,animal carrier,0771110001
+Mammal,TRAPPED,"Hospital Road, Kalubowila",2,yes,net;animal carrier,0771110002
+Reptile,DISPLACED,"Garden, Moratuwa",1,no,snake tongs;animal carrier,0771110003
+Bird,ABANDONED,"School playground, Ratmalana",4,no,animal carrier,0771110004
+Mammal,INJURED,"Highway near Kadawatha toll",1,yes,net;animal carrier,0771110005
+Fish,INJURED,"Lake Road, Colombo",1,no,,0771110006
+Bird,TRAPPED,,1,yes,climbing equipment,0771110007
+Reptile,TRAPPED,"Temple grounds, Mount Lavinia",2,yes,snake tongs;animal carrier,0771110008
+Bird,INJURED,"Park Street, Colombo 02",x,no,animal carrier,0771110009
