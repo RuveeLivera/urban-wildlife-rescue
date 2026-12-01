@@ -1,10 +1,9 @@
-
 package model;
 
-import enums.AnimalCondition;
 import enums.IncidentStatus;
 import enums.LocationRisk;
 import enums.PriorityCategory;
+import exception.InvalidDataException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,15 +15,11 @@ public class RescueIncident {
     private String location;
 
     private LocationRisk locationRisk;
-    private AnimalCondition condition;
 
     private boolean immediateDanger;
 
-    private List<Equipment> requiredEquipments;
-    private List<Animal> animals;
     private List<String> requiredSkills;
-
-    private String reporterName;
+    private List<Equipment> requiredEquipment;
     private String reporterContact;
 
     private int priorityScore;
@@ -33,82 +28,119 @@ public class RescueIncident {
 
     private String assignedTeamId;
 
-    // Constructor
+    // An incident owns its animals (composition)
+    private List<Animal> animals;
+
+    // Constructor: a wrong incident is rejected with InvalidDataException
     public RescueIncident(
             String incidentId,
-            int animalCount,
+            List<Animal> animals,
             String location,
             LocationRisk locationRisk,
-            AnimalCondition condition,
             boolean immediateDanger,
-            List<Equipment> requiredEquipments,
-            String reporterName,
-            String reporterContact,
-            List<Animal> animals,
-            List<String> requiredSkills) {
+            List<String> requiredSkills,
+            List<Equipment> requiredEquipment,
+            String reporterContact) throws InvalidDataException {
 
         // Input validation
         if (incidentId == null || incidentId.trim().isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Incident ID cannot be empty."
             );
         }
 
-        if (animalCount <= 0) {
-            throw new IllegalArgumentException(
-                    "Animal count must be greater than zero."
+        if (animals == null || animals.isEmpty()) {
+            throw new InvalidDataException(
+                    "An incident needs at least one animal."
             );
         }
 
         if (location == null || location.trim().isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDataException(
                     "Location cannot be empty."
             );
         }
 
-        if (condition == null || locationRisk == null) {
-            throw new IllegalArgumentException(
-                    "Condition and location risk are required."
+        if (locationRisk == null) {
+            throw new InvalidDataException(
+                    "Location risk is required."
             );
         }
 
-        this.incidentId = incidentId;
-        this.animalCount = animalCount;
-        this.location = location;
+        if (reporterContact == null || reporterContact.trim().isEmpty()) {
+            throw new InvalidDataException(
+                    "Reporter contact details are required."
+            );
+        }
+
+        this.incidentId = incidentId.trim();
+        this.animals = new ArrayList<>(animals);
+        this.animalCount = animals.size();
+        this.location = location.trim();
         this.locationRisk = locationRisk;
-        this.condition = condition;
         this.immediateDanger = immediateDanger;
-
-        this.requiredEquipments =
-                requiredEquipments == null
-                        ? new ArrayList<>()
-                        : new ArrayList<>(requiredEquipments);
-
-        this.animals =
-                animals == null
-                        ? new ArrayList<>()
-                        : new ArrayList<>(animals);
 
         this.requiredSkills =
                 requiredSkills == null
                         ? new ArrayList<>()
                         : new ArrayList<>(requiredSkills);
 
-        this.reporterName = reporterName;
-        this.reporterContact = reporterContact;
+        this.requiredEquipment =
+                requiredEquipment == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>(requiredEquipment);
 
+        this.reporterContact = reporterContact.trim();
+
+        // A new incident starts like this
         this.priorityScore = 0;
         this.priority = PriorityCategory.LOW;
         this.status = IncidentStatus.REPORTED;
-
         this.assignedTeamId = null;
     }
 
-    // Getters
+    // ---------- Methods from the class diagram ----------
 
     public String getIncidentId() {
         return incidentId;
     }
+
+    public void setPriority(int score, PriorityCategory category) {
+
+        if (category == null) {
+            throw new IllegalArgumentException(
+                    "Priority cannot be null."
+            );
+        }
+
+        this.priorityScore = score;
+        this.priority = category;
+    }
+
+    // Stores the ID of the team (use null to remove the team)
+    public void assignTeam(String teamId) {
+        this.assignedTeamId = teamId;
+    }
+
+    public void setStatus(IncidentStatus status) {
+
+        if (status == null) {
+            throw new IllegalArgumentException(
+                    "Status cannot be null."
+            );
+        }
+
+        this.status = status;
+    }
+
+    // True while the incident is still waiting for a team
+    public boolean isPending() {
+
+        return status == IncidentStatus.REPORTED
+                || status == IncidentStatus.PENDING_ASSIGNMENT;
+    }
+
+    // ---------- Getters ----------
 
     public int getAnimalCount() {
         return animalCount;
@@ -122,28 +154,16 @@ public class RescueIncident {
         return locationRisk;
     }
 
-    public AnimalCondition getCondition() {
-        return condition;
-    }
-
     public boolean isImmediateDanger() {
         return immediateDanger;
-    }
-
-    public List<Equipment> getRequiredEquipments() {
-        return new ArrayList<>(requiredEquipments);
-    }
-
-    public List<Animal> getAnimals() {
-        return new ArrayList<>(animals);
     }
 
     public List<String> getRequiredSkills() {
         return new ArrayList<>(requiredSkills);
     }
 
-    public String getReporterName() {
-        return reporterName;
+    public List<Equipment> getRequiredEquipment() {
+        return new ArrayList<>(requiredEquipment);
     }
 
     public String getReporterContact() {
@@ -166,62 +186,53 @@ public class RescueIncident {
         return assignedTeamId;
     }
 
-    // Setters
-
-    public void setPriorityScore(int priorityScore) {
-        this.priorityScore = priorityScore;
+    public List<Animal> getAnimals() {
+        return new ArrayList<>(animals);
     }
 
-    public void setPriority(PriorityCategory priority) {
-        if (priority == null) {
-            throw new IllegalArgumentException(
-                    "Priority cannot be null."
-            );
-        }
-
-        this.priority = priority;
+    // All animals in one incident are the same kind,
+    // so the first animal tells us the type and the condition
+    public Animal getFirstAnimal() {
+        return animals.get(0);
     }
 
-    public void setStatus(IncidentStatus status) {
-        if (status == null) {
-            throw new IllegalArgumentException(
-                    "Status cannot be null."
-            );
-        }
-
-        this.status = status;
-    }
-
-    public void setAssignedTeamId(String assignedTeamId) {
-        this.assignedTeamId = assignedTeamId;
+    public boolean isCompleted() {
+        return status == IncidentStatus.COMPLETED;
     }
 
     // Display incident details
-
     public void displayIncident() {
 
         System.out.println("\n========== INCIDENT DETAILS ==========");
 
         System.out.println("Incident ID: " + incidentId);
+        System.out.println("Animal: " + getFirstAnimal().getAnimalType()
+                + " x" + animalCount);
+        System.out.println("Condition: " + getFirstAnimal().getCondition());
         System.out.println("Location: " + location);
-        System.out.println("Animal Count: " + animalCount);
-        System.out.println("Condition: " + condition);
         System.out.println("Location Risk: " + locationRisk);
 
         System.out.println("Immediate Danger: " + immediateDanger);
-
-        System.out.println("Reporter: " + reporterName);
         System.out.println("Contact: " + reporterContact);
 
         System.out.println("Priority Score: " + priorityScore);
         System.out.println("Priority: " + priority);
         System.out.println("Status: " + status);
 
-        System.out.println("Assigned Team: " + assignedTeamId);
+        System.out.println("Assigned Team: "
+                + (assignedTeamId == null ? "none" : assignedTeamId));
 
         System.out.println("Required Skills: " + requiredSkills);
-        System.out.println("Required Equipment: " + requiredEquipments);
+        System.out.println("Required Equipment: " + requiredEquipment);
 
         System.out.println("======================================");
+    }
+
+    @Override
+    public String toString() {
+
+        return incidentId + " | " + getFirstAnimal().getAnimalType()
+                + " x" + animalCount + " | " + location + " | "
+                + priority + " (" + priorityScore + ") | " + status;
     }
 }

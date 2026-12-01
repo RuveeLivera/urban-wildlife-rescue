@@ -1,3 +1,4 @@
+
 package database;
 
 import java.sql.Connection;
@@ -11,10 +12,25 @@ public class DBConnection {
 
     private static final String USER = "root";
 
-    // Enter your MySQL password locally
     private static final String PASSWORD = "Ruvee";
 
     public static Connection getConnection() throws SQLException {
+
         return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    public static void testConnection() {
+
+        try (Connection connection = getConnection()) {
+
+            if (connection != null) {
+                System.out.println("Database connected successfully!");
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println("Database connection failed!");
+            System.out.println(e.getMessage());
+        }
     }
 }

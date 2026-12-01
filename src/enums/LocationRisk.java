@@ -3,5 +3,6 @@ package enums;
 public enum LocationRisk {
     LOW,
     MEDIUM,
-    HIGH
+    HIGH,
+    EXTREME
 }

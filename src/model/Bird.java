@@ -1,35 +1,18 @@
 package model;
 
+import enums.AnimalCondition;
+
+// INHERITANCE: Bird extends Animal, so it gets all the Animal data and methods
 public class Bird extends Animal {
 
-    private boolean canFly;
+    public Bird(String animalId, AnimalCondition condition) {
 
-    public Bird(String animalId, String animalType,
-                String description, boolean canFly) {
-
-        super(animalId, animalType, description);
-
-        this.canFly = canFly;
-    }
-
-    public boolean isCanFly() {
-        return canFly;
-    }
-
-    public void setCanFly(boolean canFly) {
-        this.canFly = canFly;
+        // super(...) calls the Animal constructor
+        super(animalId, "Bird", condition);
     }
 
     @Override
-    public String getAnimalCategory() {
-        return "BIRD";
-    }
-
-    @Override
-    public void displayDetails() {
-
-        super.displayDetails();
-
-        System.out.println("Can Fly: " + canFly);
+    public int getRiskFactor() {
+        return 2;
     }
 }
