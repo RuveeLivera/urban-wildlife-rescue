@@ -28,21 +28,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/*
- * FILE HANDLING with I/O streams (BufferedReader and BufferedWriter).
- * The methods are "synchronized": only ONE thread at a time can use them,
- * so two threads can never mix their lines in the same file.
- *
- * incidents.csv columns:
- *   incidentId, animalType, condition, animalCount, location, immediateDanger,
- *   locationRisk, requiredEquipment, requiredSkills, reporterContact,
- *   priorityScore, priority, status, assignedTeamId
- *
- * teams.csv columns:
- *   teamId, members, animalCategories, rescueSkills, equipment, status, maxIncidents
- *
- * In a list field the items are separated by ';'
- */
 public class FileManager {
 
     private static final String INCIDENT_HEADER =
@@ -58,9 +43,6 @@ public class FileManager {
     private String incidentFile;
     private String teamFile;
     private String reportFile;
-
-    // true = use MySQL (with the CSV files as a fallback), false = CSV only.
-    // Main switches it on. The tests leave it off, so they use temporary files.
     private boolean useDatabase = false;
 
     public void setUseDatabase(boolean useDatabase) {
@@ -77,11 +59,7 @@ public class FileManager {
         this.reportFile = reportFile;
     }
 
-    // =====================================================
     //  LOADING
-    // =====================================================
-
-    // Read incidents.csv. A wrong row or a repeated ID throws an exception.
     public synchronized List<RescueIncident> loadIncidents()
             throws RescueException {
 
@@ -90,11 +68,11 @@ public class FileManager {
 
         for (int i = 0; i < lines.size(); i++) {
 
-            int lineNumber = i + 2;             // line 1 is the heading
+            int lineNumber = i + 2;
             String line = lines.get(i);
 
             if (line.trim().isEmpty()) {
-                continue;                       // skip empty lines
+                continue;
             }
 
             RescueIncident incident = lineToIncident(line, lineNumber);
@@ -105,11 +83,7 @@ public class FileManager {
                 if (other.getIncidentId().equalsIgnoreCase(
                         incident.getIncidentId())) {
 
-                    throw new DuplicateIdException(
-                            "Line " + lineNumber + ": incident ID "
-                                    + incident.getIncidentId()
-                                    + " is repeated."
-                    );
+                    throw new DuplicateIdException("Line " + lineNumber + ": incident ID " + incident.getIncidentId() + " is repeated.");
                 }
             }
 
@@ -119,11 +93,8 @@ public class FileManager {
         return incidents;
     }
 
-    // Load the teams. With the database switched on we read MySQL;
-    // if the database cannot be used, we read teams.csv instead.
     public synchronized List<RescueTeam> loadTeams()
             throws RescueException {
-
         if (!useDatabase) {
             return loadTeamsFromCsv();
         }
@@ -137,16 +108,13 @@ public class FileManager {
         }
     }
 
-    // Read the teams from the MySQL table rescue_teams.
-    // In the table the list fields use ';' like the CSV file.
+
     private List<RescueTeam> loadTeamsFromDatabase()
             throws RescueException {
 
         List<RescueTeam> teams = new ArrayList<>();
 
-        String sql = "SELECT team_id, team_members, animal_categories, "
-                + "rescue_skills, equipment, status, max_incidents "
-                + "FROM rescue_teams";
+        String sql = "SELECT team_id, team_members, animal_categories, " + "rescue_skills, equipment, status, max_incidents " + "FROM rescue_teams";
 
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -182,8 +150,7 @@ public class FileManager {
         return teams;
     }
 
-    // Read teams.csv. A wrong row or a repeated ID throws an exception.
-    // (the old way, kept as a fallback when the database is not available)
+
     public synchronized List<RescueTeam> loadTeamsFromCsv()
             throws RescueException {
 
@@ -200,35 +167,23 @@ public class FileManager {
             }
 
             RescueTeam team = lineToTeam(line, lineNumber);
-
             for (RescueTeam other : teams) {
-
                 if (other.getTeamId().equalsIgnoreCase(team.getTeamId())) {
-
-                    throw new DuplicateIdException(
-                            "Line " + lineNumber + ": team ID "
-                                    + team.getTeamId() + " is repeated."
-                    );
+                    throw new DuplicateIdException("Line " + lineNumber + ": team ID " + team.getTeamId() + " is repeated.");
                 }
             }
-
             teams.add(team);
         }
-
         return teams;
     }
 
-    // Read a file of raw incoming reports (one String[] for each line).
-    // Used for the concurrent processing of many reports.
     public synchronized List<String[]> loadReports(String fileName)
             throws RescueException {
 
         File file = new File(fileName);
 
         if (!file.exists()) {
-            throw new FileOperationException(
-                    "File not found: " + fileName
-            );
+            throw new FileOperationException("File not found: " + fileName);
         }
 
         List<String[]> reports = new ArrayList<>();
@@ -245,7 +200,7 @@ public class FileManager {
                     firstLine = false;
 
                     if (line.toLowerCase().startsWith("animaltype")) {
-                        continue;               // skip the heading
+                        continue;
                     }
                 }
 
@@ -263,26 +218,18 @@ public class FileManager {
         return reports;
     }
 
-    // =====================================================
     //  SAVING
-    // =====================================================
 
-    // Add ONE new incident at the end of incidents.csv
     public synchronized void saveIncident(RescueIncident incident)
             throws FileOperationException {
 
         appendLine(incidentFile, INCIDENT_HEADER, incidentToLine(incident));
     }
-
-    // Add ONE new team at the end of teams.csv
     public synchronized void saveTeam(RescueTeam team)
             throws FileOperationException {
 
         appendLine(teamFile, TEAM_HEADER, teamToLine(team));
     }
-
-    // Write the whole incidents.csv again
-    // (used after a status change or a team assignment)
     public synchronized void saveAllIncidents(List<RescueIncident> incidents)
             throws FileOperationException {
 
@@ -296,7 +243,6 @@ public class FileManager {
         writeAllLines(incidentFile, lines);
     }
 
-    // Save the text report
     public synchronized void writeReport(String report)
             throws FileOperationException {
 
@@ -309,17 +255,9 @@ public class FileManager {
             writer.write(report);
 
         } catch (IOException e) {
-            throw new FileOperationException(
-                    "Could not write the report " + reportFile
-                            + ": " + e.getMessage()
-            );
+            throw new FileOperationException("Could not write the report " + reportFile + ": " + e.getMessage());
         }
     }
-
-    // =====================================================
-    //  ONE CSV LINE  <->  ONE OBJECT
-    // =====================================================
-
     private RescueIncident lineToIncident(String line, int lineNumber)
             throws RescueException {
 
@@ -327,21 +265,16 @@ public class FileManager {
             List<String> f = splitCsvLine(line);
 
             if (f.size() != 14) {
-                throw new InvalidDataException(
-                        "expected 14 columns but found " + f.size()
-                );
+                throw new InvalidDataException("expected 14 columns but found " + f.size());
             }
 
             String id = f.get(0).trim();
             int count = toNumber(f.get(3), "number of animals");
 
             if (count < 1) {
-                throw new InvalidDataException(
-                        "number of animals must be at least 1"
-                );
+                throw new InvalidDataException("number of animals must be at least 1");
             }
 
-            // Rebuild the animals (INC-0001-A1, INC-0001-A2 ...)
             List<Animal> animals = new ArrayList<>();
 
             for (int n = 1; n <= count; n++) {
@@ -389,11 +322,7 @@ public class FileManager {
             return incident;
 
         } catch (InvalidDataException e) {
-            // Add the line number so the user knows where the mistake is
-            throw new InvalidDataException(
-                    "Line " + lineNumber + " of " + incidentFile
-                            + ": " + e.getMessage()
-            );
+            throw new InvalidDataException("Line " + lineNumber + " of " + incidentFile + ": " + e.getMessage());
         }
     }
 
@@ -404,9 +333,7 @@ public class FileManager {
             List<String> f = splitCsvLine(line);
 
             if (f.size() != 7) {
-                throw new InvalidDataException(
-                        "expected 7 columns but found " + f.size()
-                );
+                throw new InvalidDataException("expected 7 columns but found " + f.size());
             }
 
             List<Equipment> equipment = new ArrayList<>();
@@ -425,10 +352,7 @@ public class FileManager {
                     toNumber(f.get(6), "maximum incidents"));
 
         } catch (InvalidDataException e) {
-            throw new InvalidDataException(
-                    "Line " + lineNumber + " of " + teamFile
-                            + ": " + e.getMessage()
-            );
+            throw new InvalidDataException("Line " + lineNumber + " of " + teamFile + ": " + e.getMessage());
         }
     }
 
@@ -481,19 +405,13 @@ public class FileManager {
         return makeCsvLine(fields);
     }
 
-    // =====================================================
-    //  TEXT -> ENUM (a wrong text throws InvalidDataException)
-    // =====================================================
-
     private LocationRisk toLocationRisk(String text)
             throws InvalidDataException {
 
         try {
             return LocationRisk.valueOf(text.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new InvalidDataException(
-                    "invalid location risk: '" + text + "'"
-            );
+            throw new InvalidDataException("invalid location risk: '" + text + "'");
         }
     }
 
@@ -503,9 +421,7 @@ public class FileManager {
         try {
             return PriorityCategory.valueOf(text.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new InvalidDataException(
-                    "invalid priority: '" + text + "'"
-            );
+            throw new InvalidDataException("invalid priority: '" + text + "'");
         }
     }
 
@@ -515,9 +431,7 @@ public class FileManager {
         try {
             return IncidentStatus.valueOf(text.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new InvalidDataException(
-                    "invalid incident status: '" + text + "'"
-            );
+            throw new InvalidDataException("invalid incident status: '" + text + "'");
         }
     }
 
@@ -527,9 +441,7 @@ public class FileManager {
         try {
             return TeamStatus.valueOf(text.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new InvalidDataException(
-                    "invalid team status: '" + text + "'"
-            );
+            throw new InvalidDataException("invalid team status: '" + text + "'");
         }
     }
 
@@ -539,9 +451,7 @@ public class FileManager {
         try {
             return Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
-            throw new InvalidDataException(
-                    "invalid " + what + ": '" + text + "'"
-            );
+            throw new InvalidDataException("invalid " + what + ": '" + text + "'");
         }
     }
 
@@ -556,17 +466,9 @@ public class FileManager {
             return false;
         }
 
-        throw new InvalidDataException(
-                "immediate danger must be yes or no, not '" + text + "'"
-        );
+        throw new InvalidDataException("immediate danger must be yes or no, not '" + text + "'");
     }
 
-    // =====================================================
-    //  SMALL HELPERS
-    // =====================================================
-
-    // Read all lines of a CSV file except the heading.
-    // A missing file is created with its heading.
     private List<String> readDataLines(String fileName, String header)
             throws RescueException {
 
@@ -586,17 +488,13 @@ public class FileManager {
             String firstLine = reader.readLine();
 
             if (firstLine == null) {
-                return lines;                   // empty file
+                return lines;
             }
 
-            // remove a hidden BOM character if there is one
             firstLine = firstLine.replace("\uFEFF", "").trim();
 
             if (!firstLine.equalsIgnoreCase(header)) {
-                throw new InvalidDataException(
-                        "Invalid CSV heading in " + fileName
-                                + ". Expected: " + header
-                );
+                throw new InvalidDataException("Invalid CSV heading in " + fileName + ". Expected: " + header);
             }
 
             String line;
@@ -606,9 +504,7 @@ public class FileManager {
             }
 
         } catch (IOException e) {
-            throw new FileOperationException(
-                    "Could not read " + fileName + ": " + e.getMessage()
-            );
+            throw new FileOperationException("Could not read " + fileName + ": " + e.getMessage());
         }
 
         return lines;
@@ -629,8 +525,7 @@ public class FileManager {
             }
 
         } catch (IOException e) {
-            throw new FileOperationException(
-                    "Could not write " + fileName + ": " + e.getMessage()
+            throw new FileOperationException("Could not write " + fileName + ": " + e.getMessage()
             );
         }
     }
@@ -662,8 +557,7 @@ public class FileManager {
             }
 
         } catch (IOException e) {
-            throw new FileOperationException(
-                    "Could not write to " + fileName + ": " + e.getMessage()
+            throw new FileOperationException("Could not write to " + fileName + ": " + e.getMessage()
             );
         }
     }
@@ -692,7 +586,6 @@ public class FileManager {
         }
     }
 
-    // "a;b;c"  ->  [a, b, c]
     private List<String> splitList(String text) {
 
         List<String> list = new ArrayList<>();
@@ -707,7 +600,6 @@ public class FileManager {
         return list;
     }
 
-    // [a, b, c]  ->  "a;b;c"
     private String joinList(List<?> items) {
 
         String result = "";
@@ -724,7 +616,6 @@ public class FileManager {
         return result;
     }
 
-    // Split one CSV line into fields. A field in "quotes" may contain commas.
     private List<String> splitCsvLine(String line) {
 
         List<String> fields = new ArrayList<>();
@@ -768,7 +659,6 @@ public class FileManager {
         return fields;
     }
 
-    // Join fields into one CSV line. A field with a comma or a quote gets "quotes".
     private String makeCsvLine(String[] fields) {
 
         String line = "";
