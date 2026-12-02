@@ -1,3 +1,4 @@
+incidentId,animalType,condition,animalCount,location,immediateDanger,locationRisk,requiredEquipment,requiredSkills,reporterContact,priorityScore,priority,status,assignedTeamId
 INC-0001,Bird,INJURED,1,"Galle Road, Colombo 03",yes,HIGH,animal carrier,bird handling;first aid,0771234567,87,CRITICAL,COMPLETED,T001
 INC-0002,Mammal,TRAPPED,2,"Viharamahadevi Park, Colombo 07",no,LOW,net;animal carrier,mammal handling;trapped rescue,0719876543,39,MEDIUM,COMPLETED,T003
 INC-0003,Reptile,TRAPPED,1,"Drainage canal near Kandy Road, Kelaniya",yes,HIGH,snake tongs;animal carrier,reptile handling;trapped rescue,0765558899,83,CRITICAL,IN_PROGRESS,T002
@@ -5,3 +6,10 @@ INC-0004,Mammal,INJURED,1,"Bandaranaike Mawatha, Colombo 10",no,HIGH,animal carr
 INC-0005,Bird,ABANDONED,3,"Backyard garden, Dehiwala",no,LOW,animal carrier,bird handling;hand rearing,0701122334,22,LOW,REPORTED,
 INC-0006,Bird,TRAPPED,1,"Tall tree near railway line, Maradana",yes,HIGH,climbing equipment;animal carrier,bird handling;trapped rescue,0778889900,82,CRITICAL,ASSIGNED,T004
 INC-0007,Mammal,TRAPPED,1,"Flooded culvert, Baseline Road, Borella",yes,HIGH,boat;animal carrier,mammal handling;trapped rescue,0714455667,84,CRITICAL,PENDING_ASSIGNMENT,
+INC-0008,Mammal,TRAPPED,2,"Colombo 02,Hilston street",yes,MEDIUM,no need,mammal handling;trapped rescue,072 334 5654,79,CRITICAL,PENDING_ASSIGNMENT,
+INC-0009,Bird,INJURED,1,"Marine Drive, Colombo 04",yes,MEDIUM,animal carrier,bird handling;first aid,0771110001,72,HIGH,REPORTED,
+INC-0012,Mammal,TRAPPED,2,"Hospital Road, Kalubowila",yes,HIGH,net;animal carrier,mammal handling;trapped rescue,0771110002,94,CRITICAL,REPORTED,
+INC-0011,Reptile,DISPLACED,1,"Garden, Moratuwa",no,LOW,snake tongs;animal carrier,reptile handling;relocation,0771110003,18,LOW,REPORTED,
+INC-0010,Bird,ABANDONED,4,"School playground, Ratmalana",no,LOW,animal carrier,bird handling;hand rearing,0771110004,27,MEDIUM,REPORTED,
+INC-0013,Mammal,INJURED,1,Highway near Kadawatha toll,yes,HIGH,net;animal carrier,mammal handling;first aid,0771110005,89,CRITICAL,REPORTED,
+INC-0014,Reptile,TRAPPED,2,"Temple grounds, Mount Lavinia",yes,LOW,snake tongs;animal carrier,reptile handling;trapped rescue,0771110008,68,HIGH,REPORTED,

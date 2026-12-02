@@ -1,0 +1,7 @@
+2026-12-01 13:47:38 INFO    service.IncidentManager - Loaded 7 incidents and 5 teams
+2026-12-01 16:50:44 INFO    service.IncidentManager - Loaded 7 incidents and 5 teams
+2026-12-01 16:52:30 INFO    service.IncidentManager - Loaded 7 incidents and 5 teams
+2026-12-01 16:52:50 INFO    service.IncidentManager - Loaded 7 incidents and 5 teams
+2026-12-01 16:58:02 INFO    service.IncidentManager - Loaded 7 incidents and 5 teams
+2026-12-01 16:58:56 INFO    service.IncidentManager - Reported INC-0008 priority CRITICAL
+2026-12-01 17:01:47 INFO    service.IncidentManager - Registered team T0010

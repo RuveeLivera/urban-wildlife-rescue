@@ -4,7 +4,6 @@ import enums.IncidentStatus;
 import enums.LocationRisk;
 import enums.PriorityCategory;
 import exception.InvalidDataException;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,10 +27,7 @@ public class RescueIncident {
 
     private String assignedTeamId;
 
-    // An incident owns its animals (composition)
     private List<Animal> animals;
-
-    // Constructor: a wrong incident is rejected with InvalidDataException
     public RescueIncident(
             String incidentId,
             List<Animal> animals,
@@ -42,35 +38,26 @@ public class RescueIncident {
             List<Equipment> requiredEquipment,
             String reporterContact) throws InvalidDataException {
 
-        // Input validation
-        if (incidentId == null || incidentId.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Incident ID cannot be empty."
-            );
-        }
 
+        //VALIDATIONS FOR THE INCIDENT
+
+        if (incidentId == null || incidentId.trim().isEmpty()) {
+            throw new InvalidDataException("Incident ID cannot be empty.");
+        }
         if (animals == null || animals.isEmpty()) {
-            throw new InvalidDataException(
-                    "An incident needs at least one animal."
-            );
+            throw new InvalidDataException("An incident needs at least one animal.");
         }
 
         if (location == null || location.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Location cannot be empty."
-            );
+            throw new InvalidDataException("Location cannot be empty.");
         }
 
         if (locationRisk == null) {
-            throw new InvalidDataException(
-                    "Location risk is required."
-            );
+            throw new InvalidDataException("Location risk is required.");
         }
 
         if (reporterContact == null || reporterContact.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Reporter contact details are required."
-            );
+            throw new InvalidDataException("Reporter contact details are required.");
         }
 
         this.incidentId = incidentId.trim();
@@ -92,14 +79,12 @@ public class RescueIncident {
 
         this.reporterContact = reporterContact.trim();
 
-        // A new incident starts like this
         this.priorityScore = 0;
         this.priority = PriorityCategory.LOW;
         this.status = IncidentStatus.REPORTED;
         this.assignedTeamId = null;
     }
 
-    // ---------- Methods from the class diagram ----------
 
     public String getIncidentId() {
         return incidentId;
@@ -108,15 +93,12 @@ public class RescueIncident {
     public void setPriority(int score, PriorityCategory category) {
 
         if (category == null) {
-            throw new IllegalArgumentException(
-                    "Priority cannot be null."
-            );
+            throw new IllegalArgumentException("Priority cannot be null.");
         }
 
         this.priorityScore = score;
         this.priority = category;
     }
-
     // Stores the ID of the team (use null to remove the team)
     public void assignTeam(String teamId) {
         this.assignedTeamId = teamId;
@@ -125,22 +107,15 @@ public class RescueIncident {
     public void setStatus(IncidentStatus status) {
 
         if (status == null) {
-            throw new IllegalArgumentException(
-                    "Status cannot be null."
-            );
+            throw new IllegalArgumentException("Status cannot be null.");
         }
-
         this.status = status;
     }
 
-    // True while the incident is still waiting for a team
     public boolean isPending() {
-
         return status == IncidentStatus.REPORTED
                 || status == IncidentStatus.PENDING_ASSIGNMENT;
     }
-
-    // ---------- Getters ----------
 
     public int getAnimalCount() {
         return animalCount;
@@ -200,6 +175,12 @@ public class RescueIncident {
         return status == IncidentStatus.COMPLETED;
     }
 
+
+
+
+
+
+
     // Display incident details
     public void displayIncident() {
 
@@ -231,8 +212,6 @@ public class RescueIncident {
     @Override
     public String toString() {
 
-        return incidentId + " | " + getFirstAnimal().getAnimalType()
-                + " x" + animalCount + " | " + location + " | "
-                + priority + " (" + priorityScore + ") | " + status;
+        return incidentId + " | " + getFirstAnimal().getAnimalType() + " x" + animalCount + " | " + location + " | " + priority + " (" + priorityScore + ") | " + status;
     }
 }

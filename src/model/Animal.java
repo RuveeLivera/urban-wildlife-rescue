@@ -3,10 +3,7 @@ package model;
 import enums.AnimalCondition;
 import exception.InvalidDataException;
 
-/*
- * ABSTRACTION: Animal is abstract, so we can never write "new Animal(...)".
- * We can only create a Bird, a Mammal or a Reptile.
- */
+
 public abstract class Animal {
 
     // ENCAPSULATION: the data is private, other classes use the getters
@@ -36,8 +33,6 @@ public abstract class Animal {
         return condition;
     }
 
-    // Abstract method: no body here.
-    // Bird, Mammal and Reptile each write their own (POLYMORPHISM)
     public abstract int getRiskFactor();
 
     // Display animal details
@@ -49,33 +44,20 @@ public abstract class Animal {
         System.out.println("Risk Factor: " + getRiskFactor());
     }
 
-    // Create a Bird, Mammal or Reptile from text such as "bird" and "injured"
-    public static Animal create(String type, String animalId,
-                                String conditionText)
+    public static Animal create(String type, String animalId, String conditionText)
             throws InvalidDataException {
-
         AnimalCondition condition;
-
         try {
-            condition = AnimalCondition.valueOf(
-                    conditionText.trim().toUpperCase());
+            condition = AnimalCondition.valueOf(conditionText.trim().toUpperCase());
         } catch (Exception e) {
-            throw new InvalidDataException(
-                    "Invalid condition: '" + conditionText
-                            + "'. Use injured, trapped, displaced or abandoned"
-            );
+            throw new InvalidDataException("Invalid condition: '" + conditionText + "'. Use injured, trapped, displaced or abandoned");
         }
-
         return create(type, animalId, condition);
     }
 
-    // Create a Bird, Mammal or Reptile
-    public static Animal create(String type, String animalId,
-                                AnimalCondition condition)
+    public static Animal create(String type, String animalId, AnimalCondition condition)
             throws InvalidDataException {
-
         String fixedType = checkType(type);
-
         if (fixedType.equals("Bird")) {
             return new Bird(animalId, condition);
         }
@@ -87,15 +69,10 @@ public abstract class Animal {
         }
     }
 
-    // Returns "Bird", "Mammal" or "Reptile".
-    // Any other animal type throws an exception.
     public static String checkType(String type)
             throws InvalidDataException {
-
         if (type != null) {
-
             String text = type.trim();
-
             if (text.equalsIgnoreCase("bird")) {
                 return "Bird";
             }
@@ -106,13 +83,8 @@ public abstract class Animal {
                 return "Reptile";
             }
         }
-
-        throw new InvalidDataException(
-                "Invalid animal type: '" + type
-                        + "'. Valid types are Bird, Mammal and Reptile"
-        );
+        throw new InvalidDataException("Invalid animal type: '" + type + "'. Valid types are Bird, Mammal and Reptile");
     }
-
     @Override
     public String toString() {
         return animalType + " (" + condition + ")";

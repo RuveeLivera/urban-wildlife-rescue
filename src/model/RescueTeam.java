@@ -7,12 +7,6 @@ import exception.TeamAssignmentException;
 import java.util.ArrayList;
 import java.util.List;
 
-/*
- * Status rule:
- *   AVAILABLE   = the team has free space (currentWorkload < maxIncidents)
- *   ASSIGNED    = the team is full
- *   UNAVAILABLE = the team is off duty
- */
 public class RescueTeam {
 
     private String teamId;
@@ -27,63 +21,41 @@ public class RescueTeam {
     private int maxIncidents;
     private int currentWorkload;
 
-    // Constructor: a wrong team is rejected with InvalidDataException
-    public RescueTeam(String teamId,
-                      List<String> members,
-                      List<String> animalCategories,
-                      List<String> rescueSkills,
-                      List<Equipment> equipment,
-                      TeamStatus status,
-                      int maxIncidents) throws InvalidDataException {
-
+    public RescueTeam(String teamId, List<String> members, List<String> animalCategories, List<String> rescueSkills, List<Equipment> equipment, TeamStatus status, int maxIncidents) throws InvalidDataException {
+// VALIDATIONS FOR THE TEAM ID
         if (teamId == null || teamId.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Team ID cannot be empty."
-            );
+            throw new InvalidDataException("Team ID cannot be empty.");
         }
 
         if (members == null || members.isEmpty()) {
-            throw new InvalidDataException(
-                    "Team " + teamId + ": at least one member is required."
-            );
+            throw new InvalidDataException("Team " + teamId + ": at least one member is required.");
         }
 
         if (animalCategories == null || animalCategories.isEmpty()) {
-            throw new InvalidDataException(
-                    "Team " + teamId + ": at least one animal category is required."
-            );
+            throw new InvalidDataException("Team " + teamId + ": at least one animal category is required.");
         }
 
         if (rescueSkills == null || rescueSkills.isEmpty()) {
-            throw new InvalidDataException(
-                    "Team " + teamId + ": at least one rescue skill is required."
-            );
+            throw new InvalidDataException("Team " + teamId + ": at least one rescue skill is required.");
         }
 
         if (status == null) {
-            throw new InvalidDataException(
-                    "Team " + teamId + ": status is required."
-            );
+            throw new InvalidDataException("Team " + teamId + ": status is required.");
         }
 
         if (maxIncidents <= 0) {
-            throw new InvalidDataException(
-                    "Team " + teamId + ": maximum incidents must be greater than zero."
-            );
+            throw new InvalidDataException("Team " + teamId + ": maximum incidents must be greater than zero.");
         }
 
         this.teamId = teamId.trim();
-
         this.members = new ArrayList<>(members);
 
-        // Each category must be Bird, Mammal or Reptile
         this.animalCategories = new ArrayList<>();
         for (String category : animalCategories) {
             this.animalCategories.add(Animal.checkType(category));
         }
 
         this.rescueSkills = new ArrayList<>(rescueSkills);
-
         this.equipment =
                 equipment == null
                         ? new ArrayList<>()
@@ -96,16 +68,13 @@ public class RescueTeam {
         updateStatus();
     }
 
-    // ---------- Methods from the class diagram ----------
 
-    // A team can take a new incident only when it is AVAILABLE and not full
     public boolean isAvailable() {
 
         return status == TeamStatus.AVAILABLE
                 && currentWorkload < maxIncidents;
     }
 
-    // Can this team work with this kind of animal?
     public boolean canHandle(Animal animal) {
 
         for (String category : animalCategories) {
@@ -118,7 +87,6 @@ public class RescueTeam {
         return false;
     }
 
-    // Does the team have ALL the required skills?
     public boolean hasSkills(List<String> required) {
 
         for (String skill : required) {
@@ -141,30 +109,21 @@ public class RescueTeam {
         return true;
     }
 
-    // Does the team have ALL the required equipment?
     public boolean hasEquipment(List<Equipment> required) {
 
         return getMissingEquipment(required).isEmpty();
     }
-
-    // The team takes one more incident
     public void takeIncident() throws TeamAssignmentException {
 
         if (!isAvailable()) {
-            throw new TeamAssignmentException(
-                    "Team " + teamId + " is not available (status "
-                            + status + ", workload " + currentWorkload
-                            + "/" + maxIncidents + ")"
-            );
+            throw new TeamAssignmentException("Team " + teamId + " is not available (status " + status + ", workload " + currentWorkload + "/" + maxIncidents + ")");
         }
 
         currentWorkload++;
         updateStatus();
     }
 
-    // The team finishes one incident
     public void releaseIncident() {
-
         if (currentWorkload > 0) {
             currentWorkload--;
         }
@@ -172,9 +131,6 @@ public class RescueTeam {
         updateStatus();
     }
 
-    // ---------- Helpers ----------
-
-    // Equipment that the incident needs but this team does not have
     public List<Equipment> getMissingEquipment(List<Equipment> required) {
 
         List<Equipment> missing = new ArrayList<>();
@@ -199,7 +155,6 @@ public class RescueTeam {
         return missing;
     }
 
-    // Keeps the status correct: full team = ASSIGNED, team with space = AVAILABLE
     private void updateStatus() {
 
         if (status == TeamStatus.UNAVAILABLE) {
@@ -214,7 +169,6 @@ public class RescueTeam {
         }
     }
 
-    // ---------- Getters ----------
 
     public String getTeamId() {
         return teamId;
@@ -247,6 +201,9 @@ public class RescueTeam {
     public int getCurrentWorkload() {
         return currentWorkload;
     }
+
+
+
 
     // Display team information
     public void displayTeam() {

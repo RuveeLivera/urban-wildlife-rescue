@@ -1,7 +1,5 @@
 package model;
-
 import exception.InvalidDataException;
-
 public class Equipment {
 
     private String name;
@@ -12,15 +10,11 @@ public class Equipment {
             throws InvalidDataException {
 
         if (name == null || name.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Equipment name cannot be empty."
-            );
+            throw new InvalidDataException("Equipment name cannot be empty.");
         }
 
         if (type == null || type.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Equipment type cannot be empty."
-            );
+            throw new InvalidDataException("Equipment type cannot be empty.");
         }
 
         this.name = name.trim();
@@ -41,11 +35,8 @@ public class Equipment {
             throws InvalidDataException {
 
         if (name == null || name.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Equipment name cannot be empty."
-            );
+            throw new InvalidDataException("Equipment name cannot be empty.");
         }
-
         this.name = name.trim();
     }
 
@@ -53,20 +44,14 @@ public class Equipment {
             throws InvalidDataException {
 
         if (type == null || type.trim().isEmpty()) {
-            throw new InvalidDataException(
-                    "Equipment type cannot be empty."
-            );
+            throw new InvalidDataException("Equipment type cannot be empty.");
         }
-
         this.type = type.trim();
     }
 
-    // Two pieces of equipment are the same if the names match
-    // (capital letters are ignored)
     public boolean hasSameName(Equipment other) {
         return name.equalsIgnoreCase(other.getName());
     }
-
     // Display equipment details
     public void displayEquipment() {
 

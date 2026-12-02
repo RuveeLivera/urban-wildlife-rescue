@@ -59,6 +59,14 @@ public class FileManager {
     private String teamFile;
     private String reportFile;
 
+    // true = use MySQL (with the CSV files as a fallback), false = CSV only.
+    // Main switches it on. The tests leave it off, so they use temporary files.
+    private boolean useDatabase = false;
+
+    public void setUseDatabase(boolean useDatabase) {
+        this.useDatabase = useDatabase;
+    }
+
     // Constructor
     public FileManager(String incidentFile,
                        String teamFile,
@@ -111,9 +119,27 @@ public class FileManager {
         return incidents;
     }
 
+    // Load the teams. With the database switched on we read MySQL;
+    // if the database cannot be used, we read teams.csv instead.
+    public synchronized List<RescueTeam> loadTeams()
+            throws RescueException {
+
+        if (!useDatabase) {
+            return loadTeamsFromCsv();
+        }
+
+        try {
+            return loadTeamsFromDatabase();
+        } catch (FileOperationException e) {
+            System.out.println("WARNING: " + e.getMessage());
+            System.out.println("Using the CSV file " + teamFile + " instead.");
+            return loadTeamsFromCsv();
+        }
+    }
+
     // Read the teams from the MySQL table rescue_teams.
     // In the table the list fields use ';' like the CSV file.
-    public synchronized List<RescueTeam> loadTeams()
+    private List<RescueTeam> loadTeamsFromDatabase()
             throws RescueException {
 
         List<RescueTeam> teams = new ArrayList<>();

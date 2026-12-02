@@ -1,0 +1,16 @@
+URBAN WILDLIFE RESCUE COORDINATION SYSTEM - REPORT
+Total incidents: 8   Completed: 2   Pending: 6
+
+COMPLETED INCIDENTS (2)
+---------------------------------------------
+INC-0001 | Bird x1 | Galle Road, Colombo 03 | CRITICAL (87) | COMPLETED | team T001
+INC-0002 | Mammal x2 | Viharamahadevi Park, Colombo 07 | MEDIUM (39) | COMPLETED | team T003
+
+PENDING INCIDENTS (6) - most urgent first
+---------------------------------------------
+INC-0007 | Mammal x1 | Flooded culvert, Baseline Road, Borella | CRITICAL (84) | PENDING_ASSIGNMENT
+INC-0003 | Reptile x1 | Drainage canal near Kandy Road, Kelaniya | CRITICAL (83) | IN_PROGRESS
+INC-0006 | Bird x1 | Tall tree near railway line, Maradana | CRITICAL (82) | ASSIGNED
+INC-0008 | Mammal x2 | Colombo 02,Hilston street | CRITICAL (79) | PENDING_ASSIGNMENT
+INC-0004 | Mammal x1 | Bandaranaike Mawatha, Colombo 10 | HIGH (59) | ASSIGNED
+INC-0005 | Bird x3 | Backyard garden, Dehiwala | LOW (22) | REPORTED
