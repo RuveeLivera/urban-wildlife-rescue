@@ -1,16 +1,33 @@
 URBAN WILDLIFE RESCUE COORDINATION SYSTEM - REPORT
-Total incidents: 8   Completed: 2   Pending: 6
+Total incidents: 25   Completed: 2   Pending: 23
 
 COMPLETED INCIDENTS (2)
 ---------------------------------------------
 INC-0001 | Bird x1 | Galle Road, Colombo 03 | CRITICAL (87) | COMPLETED | team T001
 INC-0002 | Mammal x2 | Viharamahadevi Park, Colombo 07 | MEDIUM (39) | COMPLETED | team T003
 
-PENDING INCIDENTS (6) - most urgent first
+PENDING INCIDENTS (23) - most urgent first
 ---------------------------------------------
+INC-0015 | Bird x2 | Union Place, Colombo 02 | CRITICAL (97) | REPORTED
+INC-0012 | Mammal x2 | Hospital Road, Kalubowila | CRITICAL (94) | REPORTED
+INC-0013 | Mammal x1 | Highway near Kadawatha toll | CRITICAL (89) | REPORTED
+INC-0019 | Mammal x1 | Baseline Road, Dematagoda | CRITICAL (89) | REPORTED
 INC-0007 | Mammal x1 | Flooded culvert, Baseline Road, Borella | CRITICAL (84) | PENDING_ASSIGNMENT
 INC-0003 | Reptile x1 | Drainage canal near Kandy Road, Kelaniya | CRITICAL (83) | IN_PROGRESS
 INC-0006 | Bird x1 | Tall tree near railway line, Maradana | CRITICAL (82) | ASSIGNED
+INC-0021 | Bird x1 | Electricity pole, Wattala | CRITICAL (82) | REPORTED
 INC-0008 | Mammal x2 | Colombo 02,Hilston street | CRITICAL (79) | PENDING_ASSIGNMENT
+INC-0009 | Bird x1 | Marine Drive, Colombo 04 | HIGH (72) | REPORTED
+INC-0014 | Reptile x2 | Temple grounds, Mount Lavinia | HIGH (68) | REPORTED
+INC-0016 | Reptile x1 | Storm drain, Nugegoda | HIGH (68) | REPORTED
 INC-0004 | Mammal x1 | Bandaranaike Mawatha, Colombo 10 | HIGH (59) | ASSIGNED
-INC-0005 | Bird x3 | Backyard garden, Dehiwala | LOW (22) | REPORTED
+INC-0022 | Mammal x2 | Construction site, Rajagiriya | MEDIUM (49) | REPORTED
+INC-0025 | Mammal x2 | Dehiwala | MEDIUM (49) | REPORTED
+INC-0023 | Reptile x1 | Wetland path, Thalawathugoda | MEDIUM (33) | REPORTED
+INC-0018 | Bird x2 | Rooftop, Pettah | MEDIUM (32) | REPORTED
+INC-0017 | Mammal x3 | Open ground, Kottawa | MEDIUM (29) | REPORTED
+INC-0020 | Reptile x1 | School compound, Kiribathgoda | MEDIUM (28) | REPORTED
+INC-0010 | Bird x4 | School playground, Ratmalana | MEDIUM (27) | REPORTED
+INC-0005 | Bird x3 | Backyard garden, Dehiwala | LOW (22) | ASSIGNED
+INC-0011 | Reptile x1 | Garden, Moratuwa | LOW (18) | REPORTED
+INC-0024 | Bird x1 | Bus stand, Kadawatha | LOW (17) | REPORTED

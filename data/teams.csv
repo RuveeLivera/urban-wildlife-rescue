@@ -5,3 +5,12 @@ T003,Saman Kumara;Ayesha Rahman;Tharindu Bandara,Mammal,first aid;mammal handlin
 T004,Priya Wickrama;Malik Hassan,Bird;Mammal;Reptile,first aid;bird handling;mammal handling;reptile handling;trapped rescue;relocation,animal carrier;ladder;climbing equipment,AVAILABLE,1
 T005,Kamal Gunawardena,Bird;Mammal,first aid;bird handling;mammal handling,animal carrier,UNAVAILABLE,1
 T0010,Ruvee;Jay,Mammal,first aid,Ladder;higger,AVAILABLE,3
+T006,Chamara Dissanayake;Nuwan Herath,Bird,first aid;bird handling;trapped rescue;relocation,animal carrier;net;ladder,AVAILABLE,2
+T007,Sanduni Weerasinghe;Hasitha Peiris,Reptile,first aid;reptile handling;trapped rescue;relocation,snake tongs;animal carrier;gloves;rope,AVAILABLE,2
+T008,Ishara Madushani;Lakmal Rathnayake;Fathima Nazeer,Mammal,first aid;mammal handling;trapped rescue;relocation;hand rearing,animal carrier;net;rope;gloves,AVAILABLE,3
+T009,Dinesh Karunaratne;Malsha Abeysekara,Bird;Mammal,first aid;bird handling;mammal handling;trapped rescue,animal carrier;climbing equipment;ladder,AVAILABLE,2
+T011,Roshan Jayawardena;Thilini Samarasinghe,Reptile;Mammal,first aid;reptile handling;mammal handling;relocation,snake tongs;animal carrier;net;gloves,AVAILABLE,2
+T012,Gayan Ekanayake,Bird,first aid;bird handling;hand rearing,animal carrier;net,UNAVAILABLE,1
+T013,Anjali Senanayake;Pradeep Wijesinghe;Imran Cader,Bird;Mammal;Reptile,first aid;bird handling;mammal handling;reptile handling;trapped rescue;relocation;hand rearing,animal carrier;net;rope;ladder;climbing equipment;gloves;snake tongs;boat,AVAILABLE,3
+T014,Sachini Gamage;Janaka Liyanage,Mammal,first aid;mammal handling;trapped rescue,animal carrier;gloves;boat,AVAILABLE,1
+T019,A;B;C,Bird,bird handling,A;C;V,AVAILABLE,4
