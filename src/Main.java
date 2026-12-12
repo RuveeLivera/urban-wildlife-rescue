@@ -111,7 +111,7 @@ public class Main {
     }
 
 
-    // Report Incident
+    // 1.Report Incident
     private static void reportIncident() {
 
         System.out.println("\n--- Report an incident ---");
@@ -146,7 +146,7 @@ public class Main {
         }
     }
 
-    //View Incident
+    //2.View Incident
     private static void viewIncidents() {
 
         System.out.println("\n--- Incidents (most urgent first) ---");
@@ -170,7 +170,7 @@ public class Main {
         }
     }
 
-    //Register Rescue Team
+    //3. Register Rescue Team
     private static void registerTeam() {
         System.out.println("\n--- Register a rescue team ---");
         try {
@@ -210,7 +210,7 @@ public class Main {
         }
     }
 
-    // Search Available Team
+    // 4. Search Available Team
     private static void searchTeams() {
         System.out.println("\n--- Search available teams ---");
         try {
@@ -236,7 +236,7 @@ public class Main {
         }
     }
 
-    //Assign Rescue Team
+    //5.Assign Rescue Team
     private static void assignTeam() {
 
         System.out.println("\n--- Assign a rescue team ---");
@@ -273,7 +273,7 @@ public class Main {
         }
     }
 
-    // update Incident Status
+    // 6.update Incident Status
     private static void updateStatus() {
 
         System.out.println("\n--- Update incident status ---");
@@ -309,7 +309,7 @@ public class Main {
         }
     }
 
-    //Generate Rescue Report
+    //7.Generate Rescue Report
     private static void generateReport() {
         System.out.println("\n--- Rescue report ---");
         try {
@@ -320,7 +320,7 @@ public class Main {
         }
     }
 
-    // Concurrency
+    //8.Process incoming reports file
     private static void processReportsFile() {
         System.out.println("\n--- Process incoming reports (threads) ---");
         String fileName = ask("Reports file (Enter = data/incoming_reports.csv): ");
@@ -333,8 +333,7 @@ public class Main {
             System.out.println("ERROR: " + e.getMessage());
         }
     }
-
-    // search teams for all pending incidents
+//9. Search teams for all pending incident
     private static void searchAllPending() {
         System.out.println("\n--- Search teams for all pending incidents (threads) ---");
         try {
@@ -343,7 +342,7 @@ public class Main {
             System.out.println("ERROR: " + e.getMessage());
         }
     }
-
+//10.View recue teams
     private static void viewTeams() {
         System.out.println("\n--- Rescue teams ---");
         for (RescueTeam team : coordinator.getTeams()) {
