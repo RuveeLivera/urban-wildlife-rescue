@@ -8,9 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RescueTeam {
-
     private String teamId;
-
     private List<String> members;
     private List<String> animalCategories;
     private List<String> rescueSkills;
@@ -22,39 +20,34 @@ public class RescueTeam {
     private int currentWorkload;
 
     public RescueTeam(String teamId, List<String> members, List<String> animalCategories, List<String> rescueSkills, List<Equipment> equipment, TeamStatus status, int maxIncidents) throws InvalidDataException {
+
+
+
 // VALIDATIONS FOR THE TEAM ID
         if (teamId == null || teamId.trim().isEmpty()) {
             throw new InvalidDataException("Team ID cannot be empty.");
         }
-
         if (members == null || members.isEmpty()) {
             throw new InvalidDataException("Team " + teamId + ": at least one member is required.");
         }
-
         if (animalCategories == null || animalCategories.isEmpty()) {
             throw new InvalidDataException("Team " + teamId + ": at least one animal category is required.");
         }
-
         if (rescueSkills == null || rescueSkills.isEmpty()) {
             throw new InvalidDataException("Team " + teamId + ": at least one rescue skill is required.");
         }
-
         if (status == null) {
             throw new InvalidDataException("Team " + teamId + ": status is required.");
         }
-
         if (maxIncidents <= 0) {
             throw new InvalidDataException("Team " + teamId + ": maximum incidents must be greater than zero.");
         }
-
         this.teamId = teamId.trim();
         this.members = new ArrayList<>(members);
-
         this.animalCategories = new ArrayList<>();
         for (String category : animalCategories) {
             this.animalCategories.add(Animal.checkType(category));
         }
-
         this.rescueSkills = new ArrayList<>(rescueSkills);
         this.equipment =
                 equipment == null
@@ -68,17 +61,11 @@ public class RescueTeam {
         updateStatus();
     }
 
-
     public boolean isAvailable() {
-
-        return status == TeamStatus.AVAILABLE
-                && currentWorkload < maxIncidents;
+        return status == TeamStatus.AVAILABLE && currentWorkload < maxIncidents;
     }
-
     public boolean canHandle(Animal animal) {
-
         for (String category : animalCategories) {
-
             if (category.equalsIgnoreCase(animal.getAnimalType())) {
                 return true;
             }
@@ -90,11 +77,8 @@ public class RescueTeam {
     public boolean hasSkills(List<String> required) {
 
         for (String skill : required) {
-
             boolean found = false;
-
             for (String teamSkill : rescueSkills) {
-
                 if (teamSkill.equalsIgnoreCase(skill.trim())) {
                     found = true;
                     break;
@@ -110,15 +94,12 @@ public class RescueTeam {
     }
 
     public boolean hasEquipment(List<Equipment> required) {
-
         return getMissingEquipment(required).isEmpty();
     }
     public void takeIncident() throws TeamAssignmentException {
-
         if (!isAvailable()) {
             throw new TeamAssignmentException("Team " + teamId + " is not available (status " + status + ", workload " + currentWorkload + "/" + maxIncidents + ")");
         }
-
         currentWorkload++;
         updateStatus();
     }
@@ -127,20 +108,14 @@ public class RescueTeam {
         if (currentWorkload > 0) {
             currentWorkload--;
         }
-
         updateStatus();
     }
 
     public List<Equipment> getMissingEquipment(List<Equipment> required) {
-
         List<Equipment> missing = new ArrayList<>();
-
         for (Equipment needed : required) {
-
             boolean found = false;
-
             for (Equipment own : equipment) {
-
                 if (own.hasSameName(needed)) {
                     found = true;
                     break;
@@ -158,9 +133,8 @@ public class RescueTeam {
     private void updateStatus() {
 
         if (status == TeamStatus.UNAVAILABLE) {
-            return;                 // an off-duty team stays off duty
+            return;
         }
-
         if (currentWorkload >= maxIncidents) {
             status = TeamStatus.ASSIGNED;
         }

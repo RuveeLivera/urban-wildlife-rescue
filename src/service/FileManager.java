@@ -30,16 +30,8 @@ import java.util.List;
 
 public class FileManager {
 
-    private static final String INCIDENT_HEADER =
-            "incidentId,animalType,condition,animalCount,location,"
-                    + "immediateDanger,locationRisk,requiredEquipment,"
-                    + "requiredSkills,reporterContact,priorityScore,"
-                    + "priority,status,assignedTeamId";
-
-    private static final String TEAM_HEADER =
-            "teamId,members,animalCategories,rescueSkills,equipment,"
-                    + "status,maxIncidents";
-
+    private static final String INCIDENT_HEADER = "incidentId,animalType,condition,animalCount,location," + "immediateDanger,locationRisk,requiredEquipment," + "requiredSkills,reporterContact,priorityScore," + "priority,status,assignedTeamId";
+    private static final String TEAM_HEADER = "teamId,members,animalCategories,rescueSkills,equipment," + "status,maxIncidents";
     private String incidentFile;
     private String teamFile;
     private String reportFile;
@@ -48,12 +40,7 @@ public class FileManager {
     public void setUseDatabase(boolean useDatabase) {
         this.useDatabase = useDatabase;
     }
-
-    // Constructor
-    public FileManager(String incidentFile,
-                       String teamFile,
-                       String reportFile) {
-
+    public FileManager(String incidentFile, String teamFile, String reportFile) {
         this.incidentFile = incidentFile;
         this.teamFile = teamFile;
         this.reportFile = reportFile;
@@ -62,31 +49,22 @@ public class FileManager {
     //  LOADING
     public synchronized List<RescueIncident> loadIncidents()
             throws RescueException {
-
         List<String> lines = readDataLines(incidentFile, INCIDENT_HEADER);
         List<RescueIncident> incidents = new ArrayList<>();
-
         for (int i = 0; i < lines.size(); i++) {
-
             int lineNumber = i + 2;
             String line = lines.get(i);
-
             if (line.trim().isEmpty()) {
                 continue;
             }
 
             RescueIncident incident = lineToIncident(line, lineNumber);
-
-            // Duplicate ID check
             for (RescueIncident other : incidents) {
-
                 if (other.getIncidentId().equalsIgnoreCase(
                         incident.getIncidentId())) {
-
                     throw new DuplicateIdException("Line " + lineNumber + ": incident ID " + incident.getIncidentId() + " is repeated.");
                 }
             }
-
             incidents.add(incident);
         }
 
@@ -141,10 +119,7 @@ public class FileManager {
             }
 
         } catch (SQLException e) {
-            throw new FileOperationException(
-                    "Could not load the teams from the database: "
-                            + e.getMessage()
-            );
+            throw new FileOperationException("Could not load the teams from the database: " + e.getMessage());
         }
 
         return teams;
@@ -549,7 +524,7 @@ public class FileManager {
                          new BufferedWriter(new FileWriter(file, true))) {
 
                 if (needNewLine) {
-                    writer.newLine();       // the old last line had no line break
+                    writer.newLine();
                 }
 
                 writer.write(line);
@@ -601,15 +576,11 @@ public class FileManager {
     }
 
     private String joinList(List<?> items) {
-
         String result = "";
-
         for (int i = 0; i < items.size(); i++) {
-
             if (i > 0) {
                 result = result + ";";
             }
-
             result = result + items.get(i);
         }
 
@@ -621,17 +592,12 @@ public class FileManager {
         List<String> fields = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         boolean insideQuotes = false;
-
         for (int i = 0; i < line.length(); i++) {
-
             char c = line.charAt(i);
-
             if (insideQuotes) {
-
                 if (c == '"') {
-
                     if (i + 1 < line.length() && line.charAt(i + 1) == '"') {
-                        current.append('"');    // "" inside quotes = one quote
+                        current.append('"');
                         i++;
                     }
                     else {
@@ -655,30 +621,22 @@ public class FileManager {
         }
 
         fields.add(current.toString().trim());
-
         return fields;
     }
 
     private String makeCsvLine(String[] fields) {
-
         String line = "";
-
         for (int i = 0; i < fields.length; i++) {
-
             String field = fields[i];
-
             if (field == null) {
                 field = "";
             }
-
             if (field.contains(",") || field.contains("\"")) {
                 field = "\"" + field.replace("\"", "\"\"") + "\"";
             }
-
             if (i > 0) {
                 line = line + ",";
             }
-
             line = line + field;
         }
 
