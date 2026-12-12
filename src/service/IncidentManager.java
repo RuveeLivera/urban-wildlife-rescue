@@ -17,8 +17,7 @@ import java.util.logging.Logger;
 
 public class IncidentManager {
 
-    private static final Logger LOG =
-            Logger.getLogger(IncidentManager.class.getName());
+    private static final Logger LOG = Logger.getLogger(IncidentManager.class.getName());
 
     private List<RescueIncident> incidents = new ArrayList<>();
     private List<RescueTeam> teams = new ArrayList<>();
@@ -87,7 +86,7 @@ public class IncidentManager {
     }
 
 
-    //  REPORT INCIDENT
+    //Report (add) incident
 
     public synchronized RescueIncident reportIncident(Animal animal, String location, boolean danger, String contact) throws RescueException {
         RescueIncident incident = buildIncident(animal, 1, location,
@@ -95,11 +94,18 @@ public class IncidentManager {
         return finishReport(incident);
     }
 
+
+
     public synchronized RescueIncident reportIncident(String[] data)
             throws RescueException {
         RescueIncident incident = createIncident(data);
         return finishReport(incident);
     }
+
+
+
+
+
     RescueIncident createIncident(String[] data)
             throws InvalidDataException {
 
@@ -112,9 +118,10 @@ public class IncidentManager {
         List<Equipment> equipment = splitEquipment(data[5]);
         return buildIncident(template, count, data[2], danger, equipment, data[6]);
     }
-    private RescueIncident buildIncident(Animal template, int count, String location, boolean danger, List<Equipment> equipment, String contact) throws InvalidDataException {
 
-        //  validate
+
+
+    private RescueIncident buildIncident(Animal template, int count, String location, boolean danger, List<Equipment> equipment, String contact) throws InvalidDataException {
         if (template == null) {
             throw new InvalidDataException("An animal is required.");
         }
@@ -178,8 +185,9 @@ public class IncidentManager {
     }
 
 
-    public void reportIncidentsConcurrently(List<String[]> list) {
 
+
+    public void reportIncidentsConcurrently(List<String[]> list) {
         List<ReportTask> tasks = new ArrayList<>();
         List<Thread> threads = new ArrayList<>();
         int number = 1;
@@ -191,7 +199,6 @@ public class IncidentManager {
             thread.start();
             number++;
         }
-
         for (Thread thread : threads) {
             try {
                 thread.join();
@@ -199,7 +206,6 @@ public class IncidentManager {
                 Thread.currentThread().interrupt();
             }
         }
-
         List<RescueIncident> created = new ArrayList<>();
         for (ReportTask task : tasks) {
             if (task.getIncident() != null) {
@@ -207,20 +213,14 @@ public class IncidentManager {
             }
         }
 
-        //  calculate the priorities at the same time
         try {
             calculator.calculateAll(created);
         } catch (InvalidDataException e) {
             System.out.println("Priority problem: " + e.getMessage());
         }
-
-        // save the valid incidents one by one
         int saved = 0;
-
         for (ReportTask task : tasks) {
-
             if (task.getIncident() != null) {
-
                 try {
                     addAndSave(task.getIncident());
                     saved++;
@@ -228,61 +228,58 @@ public class IncidentManager {
                 }
             }
         }
-
         System.out.println("Reports received: " + list.size() + ", saved: " + saved + ", rejected or failed: " + (list.size() - saved));
     }
+
+
+
 
      //  PRIORITY
 
     public void assessPriority(RescueIncident incident)
             throws InvalidDataException {
-
         int score = calculator.calculateScore(incident);
-
         incident.setPriority(score, calculator.categorise(score));
     }
 
-    //  VIEW
 
+
+
+    // View incidents
     public RescueIncident viewIncident(String incidentId)
             throws InvalidDataException {
-
         if (incidentId != null) {
-
             for (RescueIncident incident : incidents) {
-
                 if (incident.getIncidentId().equalsIgnoreCase(
                         incidentId.trim())) {
-
                     return incident;
                 }
             }
         }
-
-        throw new InvalidDataException(
-                "Incident ID not recognised: '" + incidentId + "'"
-        );
+        throw new InvalidDataException("Incident ID not recognised: '" + incidentId + "'");
     }
 
-    //  SEARCH TEAMS
+
+
+
+    //Search teams
     public List<RescueTeam> searchTeams(RescueIncident incident)
             throws RescueException {
-
         if (incident == null) {
             throw new InvalidDataException("No incident was given.");
         }
-
         if (!incident.isPending()) {
             throw new InvalidDataException("Incident " + incident.getIncidentId() + " is not waiting for a team (status " + incident.getStatus() + ").");
         }
-
         List<RescueTeam> found = matcher.findTeams(incident);
         if (found.isEmpty()) {
             setPending(incident);
         }
-
         return found;
     }
+
+
+
 
     public synchronized void searchAllPending() throws RescueException {
 
@@ -294,28 +291,23 @@ public class IncidentManager {
                 pending.add(incident);
             }
         }
-
         if (pending.isEmpty()) {
             System.out.println("There are no pending incidents.");
             return;
         }
-
         matcher.searchAll(sortByPriority(pending));
-
         fileManager.saveAllIncidents(incidents);
     }
 
+
+
     private synchronized void setPending(RescueIncident incident)
             throws RescueException {
-
         IncidentStatus oldStatus = incident.getStatus();
-
         if (oldStatus == IncidentStatus.PENDING_ASSIGNMENT) {
             return;
         }
-
         incident.setStatus(IncidentStatus.PENDING_ASSIGNMENT);
-
         try {
             fileManager.saveAllIncidents(incidents);
         } catch (RescueException e) {
@@ -324,8 +316,9 @@ public class IncidentManager {
         }
     }
 
-    //  ASSIGN TEAM
 
+
+    //  ASSIGN TEAM
     public synchronized void assignTeam(RescueIncident incident,
                                         RescueTeam team)
             throws RescueException {
@@ -348,8 +341,7 @@ public class IncidentManager {
         }
 
         if (!team.hasEquipment(incident.getRequiredEquipment())) {
-            throw new TeamAssignmentException("Team " + team.getTeamId() + " does not have the required equipment: " + team.getMissingEquipment(incident.getRequiredEquipment())
-            );
+            throw new TeamAssignmentException("Team " + team.getTeamId() + " does not have the required equipment: " + team.getMissingEquipment(incident.getRequiredEquipment()));
         }
         IncidentStatus oldStatus = incident.getStatus();
         team.takeIncident();
@@ -368,44 +360,33 @@ public class IncidentManager {
     }
 
 
+
     //  UPDATE STATUS
-
-    public synchronized void updateStatus(RescueIncident incident,
-                                          IncidentStatus newStatus)
+    public synchronized void updateStatus(RescueIncident incident, IncidentStatus newStatus)
             throws RescueException {
-
         if (incident == null || newStatus == null) {
             throw new InvalidDataException("An incident and a status are required.");
         }
-
         IncidentStatus oldStatus = incident.getStatus();
-
         boolean allowed = false;
-
         if (oldStatus == IncidentStatus.ASSIGNED && (newStatus == IncidentStatus.IN_PROGRESS || newStatus == IncidentStatus.COMPLETED)) {
             allowed = true;
         }
-
         if (oldStatus == IncidentStatus.IN_PROGRESS && newStatus == IncidentStatus.COMPLETED) {
             allowed = true;
         }
-
         if (!allowed) {
             throw new InvalidDataException("Status change from " + oldStatus + " to " + newStatus + " is not allowed.");
         }
-
         RescueTeam team = null;
         if (newStatus == IncidentStatus.COMPLETED) {
             team = findTeamById(teams, incident.getAssignedTeamId());
             if (team == null) {
                 throw new InvalidDataException("The team of " + incident.getIncidentId() + " was not found.");
             }
-
             team.releaseIncident();
         }
-
         incident.setStatus(newStatus);
-
         try {
             fileManager.saveAllIncidents(incidents);
         } catch (RescueException e) {
@@ -413,47 +394,38 @@ public class IncidentManager {
             if (team != null) {
                 team.takeIncident();
             }
-
             throw e;
         }
-
         LOG.info("Status of " + incident.getIncidentId() + " changed from " + oldStatus + " to " + newStatus);
     }
 
-    //  REGISTER TEAM
 
+
+    //  REGISTER TEAM
     public synchronized void registerTeam(RescueTeam team)
             throws RescueException {
-
         if (team == null) {
             throw new InvalidDataException("Team information is missing.");
         }
-
-        // Duplicate team ID?
+        // Duplicate team ID
         if (findTeamById(teams, team.getTeamId()) != null) {
             throw new DuplicateIdException("Team ID " + team.getTeamId() + " is already in use.");
         }
-
         fileManager.saveTeam(team);
         teams.add(team);
-
         LOG.info("Registered team " + team.getTeamId());
     }
 
 
-    //  REPORT
 
-
+    //Generate report
     public String generateReport() throws RescueException {
         if (incidents.isEmpty()) {
             throw new InvalidDataException("No incidents are available for a report.");
         }
-
         List<RescueIncident> completed = new ArrayList<>();
         List<RescueIncident> pending = new ArrayList<>();
-
         for (RescueIncident incident : sortByPriority(incidents)) {
-
             if (incident.isCompleted()) {
                 completed.add(incident);
             }
@@ -461,9 +433,7 @@ public class IncidentManager {
                 pending.add(incident);
             }
         }
-
         StringBuilder report = new StringBuilder();
-
         report.append("URBAN WILDLIFE RESCUE COORDINATION SYSTEM - REPORT\n");
         report.append("Total incidents: " + incidents.size() + "   Completed: " + completed.size() + "   Pending: " + pending.size() + "\n\n");
         report.append("COMPLETED INCIDENTS (" + completed.size() + ")\n");
@@ -484,16 +454,13 @@ public class IncidentManager {
         for (RescueIncident incident : pending) {
             report.append(incident + "\n");
         }
-
         fileManager.writeReport(report.toString());
-
         return report.toString();
     }
 
-    //  SMALL HELPERS
 
 
-    private RescueTeam findTeamById(List<RescueTeam> list, String teamId) {
+   private RescueTeam findTeamById(List<RescueTeam> list, String teamId) {
         if (teamId != null) {
             for (RescueTeam team : list) {
                 if (team.getTeamId().equalsIgnoreCase(teamId.trim())) {
@@ -501,9 +468,10 @@ public class IncidentManager {
                 }
             }
         }
-
         return null;
     }
+
+
 
     private List<RescueIncident> sortByPriority(List<RescueIncident> list) {
         List<RescueIncident> sorted = new ArrayList<>(list);
@@ -516,14 +484,14 @@ public class IncidentManager {
                     best = j;
                 }
             }
-
             RescueIncident temp = sorted.get(i);
             sorted.set(i, sorted.get(best));
             sorted.set(best, temp);
         }
-
         return sorted;
     }
+
+
 
     private LocationRisk detectLocationRisk(String location) {
         String text = location.toLowerCase();
@@ -535,15 +503,15 @@ public class IncidentManager {
                 return LocationRisk.HIGH;
             }
         }
-
         for (String word : lowWords) {
             if (text.contains(word)) {
                 return LocationRisk.LOW;
             }
         }
-
         return LocationRisk.MEDIUM;
     }
+
+
 
     private List<String> deriveSkills(Animal animal) {
         List<String> skills = new ArrayList<>();
@@ -562,12 +530,11 @@ public class IncidentManager {
                 skills.add("hand rearing");
                 break;
         }
-
         return skills;
     }
 
-    private int parseCount(String text) throws InvalidDataException {
 
+    private int parseCount(String text) throws InvalidDataException {
         try {
             return Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
@@ -575,18 +542,15 @@ public class IncidentManager {
         }
     }
 
+
     private boolean parseYesNo(String text) throws InvalidDataException {
-
         String t = text.trim();
-
         if (t.equalsIgnoreCase("yes") || t.equalsIgnoreCase("y")) {
             return true;
         }
-
         if (t.equalsIgnoreCase("no") || t.equalsIgnoreCase("n")) {
             return false;
         }
-
         throw new InvalidDataException("Immediate danger must be yes or no, not '" + text + "'.");
     }
 
@@ -601,7 +565,6 @@ public class IncidentManager {
                 }
             }
         }
-
         return list;
     }
 }

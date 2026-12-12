@@ -99,7 +99,7 @@ public class RescueIncident {
         this.priorityScore = score;
         this.priority = category;
     }
-    // Stores the ID of the team (use null to remove the team)
+    // Stores the ID of the team
     public void assignTeam(String teamId) {
         this.assignedTeamId = teamId;
     }
